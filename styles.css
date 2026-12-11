@@ -261,7 +261,13 @@ body {
   opacity: 0.78;
 }
 
-.delete-btn {
+.item-actions {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.icon-btn {
   border: none;
   background: transparent;
   color: var(--muted);
@@ -272,7 +278,7 @@ body {
   transition: color 0.15s, background 0.15s;
 }
 
-.delete-btn:disabled {
+.icon-btn:disabled {
   opacity: 0.4;
   cursor: wait;
 }
@@ -280,6 +286,75 @@ body {
 .delete-btn:hover:not(:disabled) {
   color: var(--neon-pink);
   background: rgba(255, 46, 136, 0.12);
+}
+
+.edit-btn:hover:not(:disabled) {
+  color: var(--neon-purple);
+  background: rgba(168, 85, 247, 0.14);
+}
+
+.item.editing {
+  border-color: var(--neon-pink);
+  box-shadow: 0 0 14px rgba(255, 46, 136, 0.25);
+}
+
+.edit-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.edit-input {
+  flex: 1;
+  min-width: 0;
+  background: rgba(8, 2, 11, 0.8);
+  border: 1px solid var(--neon-pink);
+  border-radius: 10px;
+  padding: 8px 10px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.95rem;
+  outline: none;
+}
+
+.edit-input:focus {
+  box-shadow: 0 0 12px rgba(255, 46, 136, 0.35);
+}
+
+.btn-small {
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: box-shadow 0.2s, color 0.15s;
+}
+
+.btn-save {
+  border: 1px solid var(--neon-rose);
+  background: linear-gradient(135deg, #d91b6b, var(--neon-pink));
+  color: #fff;
+}
+
+.btn-save:hover:not(:disabled) {
+  box-shadow: 0 0 14px rgba(255, 46, 136, 0.55);
+}
+
+.btn-cancel {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: var(--muted);
+}
+
+.btn-cancel:hover {
+  color: #fff;
+}
+
+.btn-small:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }
 
 .empty-msg {
@@ -299,5 +374,11 @@ body {
   }
   .add-form {
     flex-direction: column;
+  }
+  .edit-form {
+    flex-wrap: wrap;
+  }
+  .edit-input {
+    flex-basis: 100%;
   }
 }

@@ -1,6 +1,6 @@
 # Nossa Lista — Checklist do Casal
 
-Checklist para o casal anotar ideias e combinados, marcar o que já fizeram e filtrar o que falta.
+Checklist para o casal anotar ideias e combinados, editar o que escreveram, marcar o que já fizeram e filtrar o que falta.
 O site é estático (HTML, CSS e JavaScript) e guarda os itens no [Supabase](https://supabase.com).
 
 ## Como ver funcionando
@@ -14,7 +14,7 @@ O site é estático (HTML, CSS e JavaScript) e guarda os itens no [Supabase](htt
 | --- | --- |
 | `index.html` | Estrutura da página |
 | `styles.css` | Visual escuro com neon rosa e roxo |
-| `app.js` | Lista, adiciona, marca, filtra e remove itens usando o `supabase-js` |
+| `app.js` | Lista, adiciona, edita, marca, filtra e remove itens usando o `supabase-js` |
 | `config.js` | Endereço do projeto Supabase e chave publicável |
 | `supabase/schema.sql` | Tabela `items` e regras de acesso (RLS) |
 
