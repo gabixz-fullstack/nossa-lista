@@ -6,6 +6,14 @@ const counter = document.getElementById('counter');
 const emptyMsg = document.getElementById('empty-msg');
 const errorMsg = document.getElementById('error-msg');
 const filterButtons = document.querySelectorAll('.filter-btn');
+const loginView = document.getElementById('login-view');
+const appView = document.getElementById('app-view');
+const loginForm = document.getElementById('login-form');
+const loginEmail = document.getElementById('login-email');
+const loginPassword = document.getElementById('login-password');
+const loginBtn = document.getElementById('login-btn');
+const logoutBtn = document.getElementById('logout-btn');
+const userEmail = document.getElementById('user-email');
 
 const TABLE = 'items';
 const COLUMNS = 'id, text, done';
@@ -19,12 +27,26 @@ let errorTimer = null;
 let editingId = null; // item que está sendo editado
 let editDraft = ''; // texto digitado na edição (sobrevive a re-renderizações)
 let focusEditOnRender = false;
+let currentUserId = null;
 
 function showError(message) {
   errorMsg.textContent = message;
   errorMsg.classList.remove('hidden');
   clearTimeout(errorTimer);
   errorTimer = setTimeout(() => errorMsg.classList.add('hidden'), 6000);
+}
+
+function hideError() {
+  clearTimeout(errorTimer);
+  errorMsg.classList.add('hidden');
+}
+
+// Traduz erros do Supabase para mensagens simples.
+function friendlyError(error, fallback) {
+  if (error && (error.code === '42501' || error.status === 401 || error.status === 403)) {
+    return 'Sua conta não tem permissão para mexer nesta lista.';
+  }
+  return fallback;
 }
 
 function render() {
@@ -188,7 +210,7 @@ async function saveEdit(id, field, saveBtn) {
 
   if (error) {
     console.error(error);
-    showError('Não foi possível salvar a edição. Tente de novo.');
+    showError(friendlyError(error, 'Não foi possível salvar a edição. Tente de novo.'));
     saveBtn.disabled = false;
     field.disabled = false;
     field.focus();
@@ -217,7 +239,7 @@ async function loadItems() {
   if (error) {
     console.error(error);
     emptyMsg.textContent = 'Não foi possível carregar a lista. Verifique a internet e recarregue a página.';
-    showError('Erro ao falar com o Supabase.');
+    showError(friendlyError(error, 'Erro ao falar com o Supabase.'));
     return;
   }
 
@@ -243,7 +265,7 @@ async function toggleItem(id, done) {
 
   if (error) {
     console.error(error);
-    showError('Não foi possível salvar. Tente de novo.');
+    showError(friendlyError(error, 'Não foi possível salvar. Tente de novo.'));
     render(); // volta a caixinha para o estado salvo
     return;
   }
@@ -263,7 +285,7 @@ async function removeItem(id, button) {
   if (error) {
     console.error(error);
     button.disabled = false;
-    showError('Não foi possível remover. Tente de novo.');
+    showError(friendlyError(error, 'Não foi possível remover. Tente de novo.'));
     return;
   }
   items = items.filter((item) => item.id !== id);
@@ -285,7 +307,7 @@ form.addEventListener('submit', async (e) => {
     input.value = '';
   } catch (err) {
     console.error(err);
-    showError('Não foi possível adicionar. O texto continua no campo; tente de novo.');
+    showError(friendlyError(err, 'Não foi possível adicionar. O texto continua no campo; tente de novo.'));
   } finally {
     addBtn.disabled = false;
     input.focus();
@@ -304,15 +326,79 @@ filterButtons.forEach((btn) => {
   });
 });
 
+// ---------- Login ----------
+
+function showLogin() {
+  currentUserId = null;
+  items = [];
+  loaded = false;
+  editingId = null;
+  editDraft = '';
+  checklist.innerHTML = '';
+  appView.classList.add('hidden');
+  loginView.classList.remove('hidden');
+  loginBtn.disabled = false;
+  loginEmail.focus();
+}
+
+function showApp(session) {
+  loginView.classList.add('hidden');
+  appView.classList.remove('hidden');
+  userEmail.textContent = session.user.email || '';
+
+  // Só recarrega a lista quando muda a pessoa logada (evita recarregar a cada renovação do token).
+  if (session.user.id !== currentUserId) {
+    currentUserId = session.user.id;
+    loaded = false;
+    render();
+    loadItems();
+  }
+}
+
+loginForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = loginEmail.value.trim();
+  const password = loginPassword.value;
+  if (!email || !password || !db) return;
+
+  loginBtn.disabled = true;
+  hideError();
+  const { error } = await db.auth.signInWithPassword({ email, password });
+  loginPassword.value = '';
+  if (error) {
+    console.error(error);
+    loginBtn.disabled = false;
+    showError(
+      error.status === 400 || error.code === 'invalid_credentials'
+        ? 'E-mail ou senha incorretos.'
+        : 'Não foi possível entrar agora. Verifique a internet e tente de novo.'
+    );
+    loginPassword.focus();
+  }
+  // Se deu certo, o onAuthStateChange abaixo mostra a lista.
+});
+
+logoutBtn.addEventListener('click', async () => {
+  logoutBtn.disabled = true;
+  await db.auth.signOut();
+  logoutBtn.disabled = false;
+});
+
 function start() {
   const config = window.APP_CONFIG;
   if (!window.supabase || !config) {
-    emptyMsg.textContent = 'Não foi possível carregar o Supabase. Verifique a internet e recarregue a página.';
-    addBtn.disabled = true;
+    loginView.classList.remove('hidden');
+    loginBtn.disabled = true;
+    showError('Não foi possível carregar o Supabase. Verifique a internet e recarregue a página.');
     return;
   }
   db = window.supabase.createClient(config.supabaseUrl, config.supabaseKey);
-  loadItems();
+
+  // Dispara ao abrir a página (sessão lembrada), ao entrar e ao sair.
+  db.auth.onAuthStateChange((_event, session) => {
+    // setTimeout evita chamar o Supabase de dentro do próprio aviso de login.
+    setTimeout(() => (session ? showApp(session) : showLogin()), 0);
+  });
 }
 
 start();

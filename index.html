@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>Nossa Lista — Checklist do Casal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -23,33 +24,65 @@
         <p>Adicionem ideias no ritmo e no conforto de vocês.</p>
       </header>
 
-      <form id="add-form" class="add-form">
-        <input
-          id="item-input"
-          type="text"
-          maxlength="140"
-          placeholder="Escreva uma ideia ou combinado..."
-          autocomplete="off"
-          aria-label="Nova ideia"
-          required
-        />
-        <button id="add-btn" type="submit" class="btn-neon">Adicionar</button>
-      </form>
-
       <p id="error-msg" class="error-msg hidden" role="alert"></p>
 
-      <div class="toolbar">
-        <div class="filters" role="group" aria-label="Filtrar lista">
-          <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">Todos</button>
-          <button type="button" class="filter-btn" data-filter="pending" aria-pressed="false">Falta fazer</button>
-          <button type="button" class="filter-btn" data-filter="done" aria-pressed="false">Feitos</button>
-        </div>
-        <span id="counter" class="counter">0 de 0 feitos</span>
+      <!-- Tela de login -->
+      <div id="login-view" class="login-view hidden">
+        <p class="login-intro">Esta lista é só de vocês dois. Entrem para ver.</p>
+        <form id="login-form" class="login-form">
+          <input
+            id="login-email"
+            type="email"
+            placeholder="E-mail"
+            aria-label="E-mail"
+            autocomplete="username"
+            required
+          />
+          <input
+            id="login-password"
+            type="password"
+            placeholder="Senha"
+            aria-label="Senha"
+            autocomplete="current-password"
+            required
+          />
+          <button id="login-btn" type="submit" class="btn-neon">Entrar</button>
+        </form>
       </div>
 
-      <ul id="checklist" class="checklist" aria-live="polite"></ul>
+      <!-- Lista (só aparece depois do login) -->
+      <div id="app-view" class="hidden">
+        <form id="add-form" class="add-form">
+          <input
+            id="item-input"
+            type="text"
+            maxlength="140"
+            placeholder="Escreva uma ideia ou combinado..."
+            autocomplete="off"
+            aria-label="Nova ideia"
+            required
+          />
+          <button id="add-btn" type="submit" class="btn-neon">Adicionar</button>
+        </form>
 
-      <p id="empty-msg" class="empty-msg">Carregando a lista...</p>
+        <div class="toolbar">
+          <div class="filters" role="group" aria-label="Filtrar lista">
+            <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">Todos</button>
+            <button type="button" class="filter-btn" data-filter="pending" aria-pressed="false">Falta fazer</button>
+            <button type="button" class="filter-btn" data-filter="done" aria-pressed="false">Feitos</button>
+          </div>
+          <span id="counter" class="counter">0 de 0 feitos</span>
+        </div>
+
+        <ul id="checklist" class="checklist" aria-live="polite"></ul>
+
+        <p id="empty-msg" class="empty-msg">Carregando a lista...</p>
+
+        <footer class="session-bar">
+          <span>Conectado como <strong id="user-email"></strong></span>
+          <button id="logout-btn" type="button" class="link-btn">Sair</button>
+        </footer>
+      </div>
     </section>
   </main>
 
