@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nossa Lista — Checklist do Casal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="neon-orb orb-pink" aria-hidden="true"></div>
+  <div class="neon-orb orb-purple" aria-hidden="true"></div>
+
+  <main class="container">
+    <section class="panel">
+      <header class="header">
+        <h1>Nossa Lista</h1>
+        <p>Adicionem ideias no ritmo e no conforto de vocês.</p>
+      </header>
+
+      <form id="add-form" class="add-form">
+        <input
+          id="item-input"
+          type="text"
+          maxlength="140"
+          placeholder="Escreva uma ideia ou combinado..."
+          autocomplete="off"
+          aria-label="Nova ideia"
+          required
+        />
+        <button id="add-btn" type="submit" class="btn-neon">Adicionar</button>
+      </form>
+
+      <p id="error-msg" class="error-msg hidden" role="alert"></p>
+
+      <div class="toolbar">
+        <div class="filters" role="group" aria-label="Filtrar lista">
+          <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">Todos</button>
+          <button type="button" class="filter-btn" data-filter="pending" aria-pressed="false">Falta fazer</button>
+          <button type="button" class="filter-btn" data-filter="done" aria-pressed="false">Feitos</button>
+        </div>
+        <span id="counter" class="counter">0 de 0 feitos</span>
+      </div>
+
+      <ul id="checklist" class="checklist" aria-live="polite"></ul>
+
+      <p id="empty-msg" class="empty-msg">Carregando a lista...</p>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
